@@ -1,0 +1,614 @@
+
+style.css
+game.js
+‎index.html‎
++79
+Lines changed: 79 additions & 0 deletions
+Diff line number	Diff line change
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>North Pole Craft</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="crosshair"></div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">🎄</span>
+      <div>
+        <strong>NORTH POLE</strong>
+        <span>CRAFT</span>
+      </div>
+    </div>
+    <div class="mission">
+      <span class="mission-label">GIFT RUN</span>
+      <div class="gift-counter">
+        <span class="gift-icon">🎁</span>
+        <strong id="gift-count">0</strong>
+        <span>/ 8</span>
+      </div>
+    </div>
+  </header>
+  <aside class="quests">
+    <h2>Today's List</h2>
+    <div class="quest active">
+      <span class="quest-check" id="quest1">○</span>
+      <div>
+        <strong>Collect gifts</strong>
+        <span id="quest-progress">0 of 8 found</span>
+      </div>
+    </div>
+    <div class="quest">
+      <span class="quest-check">🎅</span>
+      <div>
+        <strong>Return to Santa</strong>
+        <span id="santa-status">Bring back 8 gifts</span>
+      </div>
+    </div>
+  </aside>
+  <div id="toast">Find the hidden gifts!</div>
+  <div id="start-screen" class="overlay">
+    <div class="start-card">
+      <div class="snowflake">❄</div>
+      <p class="eyebrow">NORTH POLE WORKSHOP</p>
+      <h1>NORTH POLE<br><em>CRAFT</em></h1>
+      <p class="subtitle">Explore the snowy village and collect all 8 gifts.</p>
+      <button id="start-button">START ADVENTURE <span>→</span></button>
+      <div class="controls">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+        <span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> Look</span>
+        <span><kbd>Shift</kbd> Sprint</span>
+      </div>
+    </div>
+  </div>
+  <div id="win-screen" class="overlay hidden">
+    <div class="start-card win-card">
+      <div class="snowflake">★</div>
+      <p class="eyebrow">MISSION COMPLETE</p>
+      <h1>GIFTS<br><em>DELIVERED!</em></h1>
+      <p class="subtitle">Santa's sleigh is ready. Merry Christmas!</p>
+      <button id="again-button">PLAY AGAIN <span>↻</span></button>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
+‎style.css‎
++263
+Lines changed: 263 additions & 0 deletions
+Diff line number	Diff line change
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Rye&display=swap');
+:root {
+  --red: #b93232;
+  --cream: #fff8dc;
+  --ink: #1d2b3a;
+  --green: #2f6753;
+}
+* { box-sizing: border-box; }
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-family: "Fredoka", system-ui, sans-serif;
+  background: #9dcbdc;
+  user-select: none;
+}
+#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.topbar {
+  position: fixed;
+  z-index: 10;
+  top: 18px;
+  left: 22px;
+  right: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  text-shadow: 0 2px 0 rgba(255,255,255,.35);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+}
+.brand-mark {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  background: rgba(22, 75, 82, .78);
+  border: 3px solid rgba(255,255,255,.9);
+  border-radius: 10px;
+  box-shadow: 0 5px 0 rgba(18,55,63,.45);
+}
+.brand div { display: flex; flex-direction: column; line-height: .85; }
+.brand strong { font-family: "Rye", serif; font-size: 18px; letter-spacing: 1px; }
+.brand div span { color: #f4d9a0; font-size: 11px; letter-spacing: 5px; margin-top: 8px; }
+.mission {
+  min-width: 150px;
+  padding: 8px 12px 10px;
+  color: white;
+  text-align: right;
+  background: rgba(32, 91, 96, .76);
+  border: 2px solid rgba(255,255,255,.75);
+  border-radius: 10px;
+  box-shadow: 0 5px 0 rgba(20,55,60,.38);
+}
+.mission-label {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: #d8eee8;
+  margin-bottom: 3px;
+}
+.gift-counter { display: flex; justify-content: flex-end; align-items: center; gap: 5px; font-size: 20px; }
+.gift-icon { font-size: 22px; filter: drop-shadow(0 2px 0 #742121); }
+.quests {
+  position: fixed;
+  z-index: 10;
+  left: 22px;
+  top: 92px;
+  width: 190px;
+  color: var(--ink);
+  background: rgba(255, 248, 220, .92);
+  border: 3px solid white;
+  border-radius: 10px;
+  box-shadow: 0 7px 0 rgba(49,92,95,.28);
+  overflow: hidden;
+  pointer-events: none;
+}
+.quests h2 {
+  margin: 0;
+  padding: 9px 12px 7px;
+  font-family: "Rye", serif;
+  font-size: 13px;
+  color: white;
+  background: var(--red);
+  border-bottom: 3px solid #8d2929;
+}
+.quest { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px dashed #c9b999; }
+.quest:last-child { border: 0; }
+.quest-check { width: 24px; height: 24px; display: grid; place-items: center; color: #aaa; font-size: 19px; }
+.quest div { display: flex; flex-direction: column; }
+.quest strong { font-size: 12px; }
+.quest div span { font-size: 10px; color: #777; margin-top: 2px; }
+.quest.active .quest-check { color: var(--green); }
+#crosshair {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  opacity: .85;
+  pointer-events: none;
+}
+#crosshair::before, #crosshair::after {
+  content: "";
+  position: absolute;
+  background: white;
+  box-shadow: 0 1px 2px rgba(0,0,0,.45);
+}
+#crosshair::before { left: 6px; top: 0; width: 2px; height: 14px; }
+#crosshair::after { left: 0; top: 6px; width: 14px; height: 2px; }
+#toast {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: 45px;
+  transform: translate(-50%, 20px);
+  padding: 11px 18px;
+  color: white;
+  background: rgba(185,50,50,.94);
+  border: 2px solid white;
+  border-radius: 30px;
+  font-size: 14px;
+  opacity: 0;
+  transition: .25s ease;
+  pointer-events: none;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+.overlay {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(28, 65, 74, .35);
+  backdrop-filter: blur(3px);
+  transition: .35s ease;
+}
+.overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.start-card {
+  position: relative;
+  width: min(480px, calc(100vw - 32px));
+  padding: 38px 42px 30px;
+  text-align: center;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 15% 20%, #fff 0 2px, transparent 3px),
+    radial-gradient(circle at 82% 12%, #fff 0 3px, transparent 4px),
+    radial-gradient(circle at 70% 78%, #fff 0 2px, transparent 3px),
+    var(--cream);
+  background-size: 56px 56px, 74px 74px, 48px 48px, auto;
+  border: 6px solid white;
+  border-radius: 16px;
+  box-shadow: 0 12px 0 rgba(31,73,77,.45), 0 24px 60px rgba(18,44,49,.35);
+}
+.snowflake {
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  transform: translateX(-50%) rotate(-8deg);
+  color: white;
+  background: var(--red);
+  border: 5px solid white;
+  border-radius: 50%;
+  font-size: 38px;
+  box-shadow: 0 5px 0 #943535;
+}
+.eyebrow { margin: 8px 0 5px; color: #66816f; font-size: 11px; font-weight: 700; letter-spacing: 4px; }
+.start-card h1 {
+  margin: 4px 0 10px;
+  font-family: "Rye", serif;
+  font-size: clamp(38px, 8vw, 58px);
+  line-height: .82;
+  color: var(--ink);
+  text-shadow: 3px 3px 0 #dcd1ac;
+}
+.start-card h1 em { color: var(--red); font-style: normal; }
+.subtitle { margin: 14px auto 20px; color: #667169; font-size: 14px; }
+button {
+  height: 48px;
+  padding: 0 22px;
+  color: white;
+  background: var(--red);
+  border: 3px solid #842a2a;
+  border-radius: 7px;
+  box-shadow: 0 5px 0 #842a2a;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+button span { margin-left: 12px; }
+button:hover { background: #ce3e3e; transform: translateY(-1px); }
+button:active { transform: translateY(4px); box-shadow: 0 1px 0 #842a2a; }
+.controls {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: #777768;
+  font-size: 10px;
+}
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin: 0 1px;
+  color: #4c5a54;
+  background: white;
+  border: 1px solid #bdb49b;
+  border-radius: 3px;
+  box-shadow: 0 2px 0 #bdb49b;
+  font-family: inherit;
+  font-size: 9px;
+}
+@media (max-width: 650px) {
+  .quests { display: none; }
+  .topbar { left: 12px; right: 12px; top: 12px; }
+  .brand strong { font-size: 14px; }
+  .brand-mark { width: 42px; height: 42px; }
+  .mission { min-width: 120px; }
+}
+‎game.js‎
++322
+Lines changed: 322 additions & 0 deletions
+Diff line number	Diff line change
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const giftCountEl = document.getElementById('gift-count');
+const questProgressEl = document.getElementById('quest-progress');
+const quest1El = document.getElementById('quest1');
+const santaStatusEl = document.getElementById('santa-status');
+const startScreen = document.getElementById('start-screen');
+const winScreen = document.getElementById('win-screen');
+const toast = document.getElementById('toast');
+let W = 1280, H = 720;
+const mapSize = 24;
+const world = [];
+const keys = {};
+let running = false;
+let gifts = [];
+let collected = 0;
+let lastTime = 0;
+let toastTimer;
+const player = { x: 12.5, y: 12.5, angle: -0.8, bob: 0 };
+function resize() {
+  W = canvas.width = innerWidth;
+  H = canvas.height = innerHeight;
+}
+addEventListener('resize', resize);
+resize();
+function makeWorld() {
+  for (let y = 0; y < mapSize; y++) {
+    world[y] = [];
+    for (let x = 0; x < mapSize; x++) {
+      const border = x === 0 || y === 0 || x === mapSize - 1 || y === mapSize - 1;
+      if (border) world[y][x] = 'wall';
+      else world[y][x] = 'snow';
+    }
+  }
+  // Cozy cabins
+  addCabin(3, 3, 5, 4, 'red');
+  addCabin(16, 3, 5, 4, 'green');
+  addCabin(3, 16, 5, 4, 'green');
+  // Workshop
+  addCabin(16, 15, 6, 5, 'red');
+  // Central sleigh area
+  addFence(9, 9, 7, 7);
+  // Trees
+  [[8,3],[12,3],[14,3],[1,11],[7,13],[10,18],[14,20],[20,11],[21,19],[9,21],[2,8],[22,7]].forEach(p => world[p[1]][p[0]] = 'tree');
+  gifts = [
+    [5, 10], [2, 14], [10, 4], [14, 10],
+    [19, 7], [21, 14], [13, 18], [8, 21]
+  ].map(([x, y]) => ({ x: x + .5, y: y + .5, collected: false }));
+  collected = 0;
+  player.x = 12.5;
+  player.y = 12.5;
+  player.angle = -0.8;
+  giftCountEl.textContent = '0';
+  questProgressEl.textContent = '0 of 8 found';
+  santaStatusEl.textContent = 'Bring back 8 gifts';
+  quest1El.textContent = '○';
+}
+function addCabin(x, y, w, h, color) {
+  for (let yy = y; yy < y + h; yy++) {
+    for (let xx = x; xx < x + w; xx++) {
+      if (xx === x || xx === x + w - 1 || yy === y || yy === y + h - 1) {
+        world[yy][xx] = color;
+      }
+    }
+  }
+  // door opening
+  world[y + h - 1][x + Math.floor(w / 2)] = 'snow';
+  world[y + h - 1][x + Math.floor(w / 2) - 1] = 'snow';
+}
+function addFence(x, y, w, h) {
+  for (let xx = x; xx < x + w; xx++) {
+    if (xx !== x + Math.floor(w/2)) world[y][xx] = 'fence';
+  }
+  for (let xx = x; xx < x + w; xx++) {
+    if (xx !== x + Math.floor(w/2)) world[y+h-1][xx] = 'fence';
+  }
+  for (let yy = y; yy < y+h; yy++) {
+    world[yy][x] = 'fence';
+    world[yy][x+w-1] = 'fence';
+  }
+}
+makeWorld();
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+document.getElementById('start-button').addEventListener('click', () => {
+  startScreen.classList.add('hidden');
+  running = true;
+  canvas.focus();
+});
+document.getElementById('again-button').addEventListener('click', () => {
+  makeWorld();
+  winScreen.classList.add('hidden');
+  running = true;
+});
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
+}
+function isBlocked(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  if (ix < 0 || iy < 0 || ix >= mapSize || iy >= mapSize) return true;
+  return world[iy][ix] !== 'snow';
+}
+function update(dt) {
+  if (!running) return;
+  const speed = (keys.shift ? 3.2 : 2.1) * dt;
+  if (keys.arrowleft || keys.a) player.angle -= 1.9 * dt;
+  if (keys.arrowright || keys.d) player.angle += 1.9 * dt;
+  let moving = false;
+  let dx = 0, dy = 0;
+  if (keys.w || keys.arrowup) { dx += Math.cos(player.angle) * speed; dy += Math.sin(player.angle) * speed; moving = true; }
+  if (keys.s || keys.arrowdown) { dx -= Math.cos(player.angle) * speed; dy -= Math.sin(player.angle) * speed; moving = true; }
+  if (dx && !isBlocked(player.x + dx, player.y)) player.x += dx;
+  if (dy && !isBlocked(player.x, player.y + dy)) player.y += dy;
+  if (moving) player.bob += dt * 9;
+  for (const gift of gifts) {
+    if (!gift.collected && Math.hypot(gift.x - player.x, gift.y - player.y) < .55) {
+      gift.collected = true;
+      collected++;
+      giftCountEl.textContent = collected;
+      questProgressEl.textContent = `${collected} of 8 found`;
+      showToast(collected === 8 ? 'All gifts found! Find Santa!' : `Gift collected! ${8 - collected} to go`);
+      if (collected === 8) {
+        quest1El.textContent = '✓';
+        santaStatusEl.textContent = 'Find Santa by his sleigh';
+      }
+    }
+  }
+  if (collected === 8 && Math.hypot(12.5 - player.x, 10.5 - player.y) < 1.15) {
+    running = false;
+    winScreen.classList.remove('hidden');
+  }
+}
+function castRay(angle) {
+  let distance = 0;
+  const step = .025;
+  const dx = Math.cos(angle), dy = Math.sin(angle);
+  while (distance < 20) {
+    const x = player.x + dx * distance;
+    const y = player.y + dy * distance;
+    const cell = world[Math.floor(y)]?.[Math.floor(x)];
+    if (cell && cell !== 'snow') return { distance, cell, hitX: x, hitY: y };
+    distance += step;
+  }
+  return { distance: 20, cell: 'snow' };
+}
+function sky() {
+  const horizon = H * .48;
+  const skyGradient = ctx.createLinearGradient(0, 0, 0, horizon);
+  skyGradient.addColorStop(0, '#72aec4');
+  skyGradient.addColorStop(1, '#c8e4e5');
+  ctx.fillStyle = skyGradient;
+  ctx.fillRect(0, 0, W, horizon);
+  ctx.fillStyle = 'rgba(255,255,255,.75)';
+  for (let i = 0; i < 15; i++) {
+    const x = ((i * 137 + 40) % (W + 180)) - 90;
+    const y = 40 + ((i * 53) % Math.max(100, horizon - 70));
+    ctx.fillRect(x, y, 3, 3);
+  }
+  const snow = ctx.createLinearGradient(0, horizon, 0, H);
+  snow.addColorStop(0, '#eef7f4');
+  snow.addColorStop(1, '#cadfd8');
+  ctx.fillStyle = snow;
+  ctx.fillRect(0, horizon, W, H - horizon);
+}
+function drawWall(cell, column, wallHeight, distance, hitX, hitY) {
+  const top = (H - wallHeight) / 2;
+  const shade = Math.max(.38, 1 - distance / 16);
+  const stripe = (Math.floor((hitX + hitY) * 4) % 2) * 5;
+  let base;
+  if (cell === 'wall') base = [105, 142, 145];
+  else if (cell === 'red') base = [185, 65, 58];
+  else if (cell === 'green') base = [56, 119, 91];
+  else if (cell === 'tree') base = [35, 103, 67];
+  else if (cell === 'fence') base = [112, 73, 48];
+  else base = [150, 150, 140];
+  ctx.fillStyle = `rgb(${base.map(v => Math.floor(v * shade)).join(',')})`;
+  ctx.fillRect(column, top, 2, wallHeight);
+  if (cell === 'red' || cell === 'green') {
+    ctx.fillStyle = `rgba(255,255,255,${.28 * shade})`;
+    ctx.fillRect(column, top, 2, Math.max(3, wallHeight * .12));
+  }
+  if (cell === 'wall' && stripe) {
+    ctx.fillStyle = `rgba(255,255,255,${.12 * shade})`;
+    ctx.fillRect(column, top, 2, wallHeight);
+  }
+  const fog = Math.min(.7, distance / 24);
+  ctx.fillStyle = `rgba(210,235,232,${fog})`;
+  ctx.fillRect(column, top, 2, wallHeight);
+}
+function drawGift(gift) {
+  if (gift.collected) return;
+  const dx = gift.x - player.x, dy = gift.y - player.y;
+  const dist = Math.hypot(dx, dy);
+  const angle = Math.atan2(dy, dx) - player.angle;
+  let a = ((angle + Math.PI) % (Math.PI * 2)) - Math.PI;
+  if (Math.abs(a) > Math.PI / 2.5) return;
+  const screenX = W / 2 + Math.tan(a) / Math.tan(Math.PI / 5) * W / 2;
+  const size = Math.max(10, H * .065 / dist);
+  const baseY = H * .67 + H * .18 / dist;
+  ctx.save();
+  ctx.translate(screenX, baseY - size);
+  ctx.fillStyle = '#c43d3d';
+  ctx.fillRect(-size/2, -size/2, size, size);
+  ctx.fillStyle = '#f3cf62';
+  ctx.fillRect(-size/9, -size/2, size/4.5, size);
+  ctx.fillRect(-size/2, -size/7, size, size/3.5);
+  ctx.strokeStyle = '#f5d978';
+  ctx.lineWidth = Math.max(1, size/12);
+  ctx.beginPath();
+  ctx.arc(-size/5, -size/2, size/5, Math.PI, 0);
+  ctx.arc(size/5, -size/2, size/5, Math.PI, 0);
+  ctx.stroke();
+  ctx.restore();
+}
+function drawSantaAndSleigh() {
+  const drawSprite = (x, y, type) => {
+    const dx = x - player.x, dy = y - player.y;
+    const dist = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx) - player.angle;
+    let a = ((angle + Math.PI) % (Math.PI * 2)) - Math.PI;
+    if (Math.abs(a) > Math.PI / 2.2) return;
+    const screenX = W / 2 + Math.tan(a) / Math.tan(Math.PI / 5) * W / 2;
+    const size = Math.max(20, H * .25 / dist);
+    const baseY = H * .68 + H * .12 / dist;
+    ctx.save();
+    ctx.translate(screenX, baseY);
+    if (type === 'santa') {
+      ctx.fillStyle = '#a02f30';
+      ctx.fillRect(-size*.18, -size*.75, size*.36, size*.55);
+      ctx.fillStyle = '#eac6a5';
+      ctx.beginPath(); ctx.arc(0, -size*.85, size*.16, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#f8f8f4';
+      ctx.fillRect(-size*.16, -size*.98, size*.32, size*.13);
+      ctx.fillStyle = '#c93636';
+      ctx.beginPath(); ctx.moveTo(-size*.16,-size*.98); ctx.lineTo(size*.16,-size*.98); ctx.lineTo(size*.06,-size*1.15); ctx.fill();
+      ctx.fillStyle = '#f8f8f4';
+      ctx.beginPath(); ctx.arc(size*.06,-size*1.15,size*.055,0,Math.PI*2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#a02f30';
+      ctx.fillRect(-size*.65, -size*.25, size*1.3, size*.2);
+      ctx.strokeStyle = '#70462f';
+      ctx.lineWidth = size*.08;
+      ctx.beginPath();
+      ctx.moveTo(-size*.55,-size*.05); ctx.quadraticCurveTo(-size*.7,size*.25,-size*.3,size*.18);
+      ctx.moveTo(size*.55,-size*.05); ctx.quadraticCurveTo(size*.7,size*.25,size*.3,size*.18);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+  drawSprite(12.5, 10.5, 'santa');
+  drawSprite(11.6, 10.2, 'sleigh');
+}
+function render() {
+  sky();
+  const bob = running ? Math.sin(player.bob) * 2 : 0;
+  ctx.save();
+  ctx.translate(0, bob);
+  const strip = Math.max(2, W / 320);
+  for (let i = 0; i < 320; i++) {
+    const rayAngle = player.angle - Math.PI / 5 + (i / 320) * (Math.PI / 2.5);
+    const ray = castRay(rayAngle);
+    const corrected = ray.distance * Math.cos(rayAngle - player.angle);
+    const wallHeight = H / Math.max(.1, corrected) * .75;
+    drawWall(ray.cell, i * strip, wallHeight, corrected, ray.hitX, ray.hitY);
+  }
+  drawSantaAndSleigh();
+  gifts.forEach(drawGift);
+  ctx.restore();
+  // Foreground snow sparkles
+  ctx.fillStyle = 'rgba(255,255,255,.7)';
+  for (let i = 0; i < 35; i++) {
+    const x = (i * 89 + performance.now() * .018 * (i % 3 + 1)) % W;
+    const y = (i * 47 + performance.now() * .012 * (i % 2 + 1)) % H;
+    ctx.fillRect(x, y, i % 4 === 0 ? 3 : 2, i % 4 === 0 ? 3 : 2);
+  }
+}
+function loop(time) {
+  const dt = Math.min(.05, (time - lastTime) / 1000 || 0);
+  lastTime = time;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
